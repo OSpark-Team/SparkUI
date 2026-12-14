@@ -1,4 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
+import { boardEdges, boardSnap, boardMagnet, CardBoardSize, boardDismiss, boardMove, boardSlots, boardTarget, boardVisibleHeight, CardBoardItem }
+  from '../main/ets/blocks/dashboard/CardBoardLayout';
 import {
   SIDEBAR_WIDTH, SIDEBAR_WIDTH_ICON, SIDEBAR_WIDTH_MOBILE, sparkListDetailWide, sparkListPaneWidth,
   sparkSidebarDockWidth, sparkSidebarIsMobile, sparkSidebarSheetWidth, sparkSupportingWide, sparkTopbarCondensed,
@@ -19,6 +21,55 @@ function sidebarInput(width: number): SparkSidebarLayoutInput {
 
 export default function blocksTest() {
   describe('Blocks', () => {
+    it('board_wraps_full_rows_and_reorders_without_mutating_input', 0, () => {
+      const cards: CardBoardItem[] = [
+        { id: 'a', title: 'A' }, { id: 'b', title: 'B', full: true }, { id: 'c', title: 'C' }
+      ];
+      const slots = boardSlots(cards, 410, 150, 10);
+      expect(slots[1].y).assertEqual(160);
+      expect(slots[1].width).assertEqual(410);
+      expect(boardTarget(slots, 300, 80)).assertEqual(-1);
+      expect(boardTarget(slots, 300, 170)).assertEqual(1);
+      const moved = boardMove(cards, 2, 0);
+      expect(cards[0].id).assertEqual('a');
+      expect(moved[0].id).assertEqual('c');
+      const paired = boardSlots(moved, 410, 150, 10);
+      expect(paired[1].x).assertEqual(210);
+      expect(boardTarget(paired, 205, 75, 2)).assertEqual(0);
+      const first = boardSlots(boardMove(moved, 2, 0), 410, 150, 10);
+      expect(boardTarget(first, 205, 235, 0)).assertEqual(2);
+    });
+    it('board_edges_lock_axes_and_leave_center_for_moving', 0, () => {
+      expect(boardEdges(2, 90, 220, 150).x).assertEqual(-1);
+      expect(boardEdges(212, 90, 220, 150).x).assertEqual(1);
+      expect(boardEdges(120, 4, 220, 150).y).assertEqual(-1);
+      expect(boardEdges(217, 149, 220, 150).y).assertEqual(1);
+      expect(boardEdges(120, 90, 220, 150).x).assertEqual(0);
+      expect(boardEdges(120, 90, 220, 150).y).assertEqual(0);
+    });
+    it('board_preset_hysteresis_and_mixed_heights', 0, () => {
+      const presets: CardBoardSize[] = [
+        { full: false, heightScale: 1 }, { full: true, heightScale: 1 }, { full: true, heightScale: 2 }
+      ];
+      expect(boardSnap(presets, 0, 309, 150, 200, 410, 150)).assertEqual(0);
+      expect(boardSnap(presets, 0, 320, 150, 200, 410, 150)).assertEqual(1);
+      expect(boardSnap(presets, 1, 410, 260, 200, 410, 150)).assertEqual(2);
+      expect(boardMagnet(212, 200)).assertEqual(203);
+      const slots = boardSlots([{ id: 'a', title: 'A', heightScale: 2 }, { id: 'b', title: 'B' },
+        { id: 'c', title: 'C' }], 410, 150, 10);
+      expect(slots[2].y).assertEqual(310);
+      expect(boardTarget(slots, 100, 275)).assertEqual(0);
+      expect(boardTarget(slots, 300, 275)).assertEqual(-1);
+    });
+    it('board_collapse_and_directional_swipe', 0, () => {
+      expect(boardVisibleHeight(25, 150)).assertEqual(150);
+      expect(boardVisibleHeight(-120, 150)).assertEqual(30);
+      expect(boardVisibleHeight(-180, 150)).assertEqual(0);
+      expect(boardDismiss(-95, 0, 200)).assertTrue();
+      expect(boardDismiss(20, 900, 200)).assertTrue();
+      expect(boardDismiss(20, -900, 200)).assertFalse();
+      expect(boardDismiss(10, 950, 200)).assertFalse();
+    });
     it('sidebar_dock_width_expanded', 0, () => {
       expect(sparkSidebarDockWidth(true, 'icon', 'sidebar', SIDEBAR_WIDTH)).assertEqual(256);
       expect(sparkSidebarDockWidth(true, 'offcanvas', 'floating', 300)).assertEqual(300);

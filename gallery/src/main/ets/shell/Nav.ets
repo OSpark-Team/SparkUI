@@ -14,7 +14,8 @@ export const NAV: SparkShellNavGroup[] = [
   new SparkShellNavGroup('Foundations', [
     new SparkShellNavItem('icons', 'Icons', 'sparkles'),
     new SparkShellNavItem('code', 'Code Block', 'code'),
-    new SparkShellNavItem('transition', 'Transition', 'play')
+    new SparkShellNavItem('transition', 'Transition', 'play'),
+    new SparkShellNavItem('particle-burst', 'Particle Burst', 'sparkles')
   ]),
   new SparkShellNavGroup('Blocks', [
     new SparkShellNavItem('app-shell', 'App Shell', 'layout-dashboard'),
@@ -23,6 +24,7 @@ export const NAV: SparkShellNavGroup[] = [
     new SparkShellNavItem('list-detail', 'List Detail', 'mail'),
     new SparkShellNavItem('supporting-pane', 'Supporting Pane', 'panel-right'),
     new SparkShellNavItem('dashboard-grid', 'Dashboard Grid', 'chart-pie'),
+    new SparkShellNavItem('card-board', 'Card Board', 'layout-grid'),
     new SparkShellNavItem('title-bar', 'Title Bar', 'laptop')
   ]),
   new SparkShellNavGroup('Charts', [

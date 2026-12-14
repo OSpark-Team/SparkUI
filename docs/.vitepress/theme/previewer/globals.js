@@ -3,6 +3,9 @@
  * (colours resolve to the CSS variables generated from Presets.ets), `SparkColor`, `SparkToast`, `SparkUI.layout`.
  */
 import CLASSES from '../../generated/classes.json';
+import { CodeHighlighter } from '../../generated/CodeHighlighter.js';
+import { ICON_NAMES } from './icons.js';
+import { transitionEffect } from './transitions.js';
 import { defineClasses } from './classes.js';
 
 function kebab(name) {
@@ -152,6 +155,7 @@ export function createGlobals(theme, services = {}) {
     dismiss: noop
   });
   const globals = {
+    TransitionEffect: transitionEffect,
     SparkUI: {
       theme,
       themes: themesApi(services.themeVars),
@@ -164,7 +168,8 @@ export function createGlobals(theme, services = {}) {
     SparkToast: toastApi,
     toast: toastApi,
     SparkAnim: noopObject(),
-    SparkIcons: noopObject({ names: () => [] }),
+    SparkIcons: noopObject({ names: () => ICON_NAMES.slice() }),
+    CodeHighlighter,
     UIUtils: noopObject(),
     sparkEmptyBuilder: noop
   };

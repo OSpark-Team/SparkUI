@@ -5,6 +5,7 @@ import ArkThemePicker from './components/ArkThemePicker.vue';
 import '../generated/tokens.css';
 import './previewer/preview.css';
 import './previewer/blocks.css';
+import './previewer/interactive.css';
 import './previewer/component-tokens.css';
 import './style.css';
 

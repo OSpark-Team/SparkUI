@@ -34,14 +34,19 @@
 - **浮层**：Dialog、AlertDialog、Sheet、Drawer、Popover、Tooltip、HoverCard、DropdownMenu、ContextMenu（右键）、Menubar、Select、Combobox、Command / CommandDialog、Toast（`SparkToast.show`）；
 - **画廊辅助组件**（`Brand`、`UserRow`、`MailRow` 等）不做仿真：预览直接渲染画廊里真实的示例代码及其用到的辅助组件源码。
 
-**只展示代码。** 网页无法如实还原的示例只展示代码、不提供预览：过渡页（纯动画，预览器不做动画）与标题栏页（窗口装饰，只存在于 HarmonyOS 的自由窗口中）。清单见 `docs/scripts/lib/pages-config.mjs` 中的 `CODE_ONLY`。
+## 交互预览
+
+- [粒子扩散](/components/particle-burst)和原生组件共用粒子轨迹及绘制逻辑。切换开关或递增触发计数即可播放，浏览器开启减少动态效果时跳过动画。
+- [卡片面板](/components/card-board)与设备端共用布局、命中检测和吸附算法。长按进入编辑，拖动内部换位，拖边缩放，拖角同时改宽高。鼠标滚轮和触屏均可滚动。网页不会加载原生 3D 场景。
+- [过渡动画](/components/transition)支持显示与隐藏、视图切换、前进与返回、列表插入和重排。浏览器会遵循减少动态效果偏好，弹簧曲线为近似值。
+- [标题栏](/components/title-bar)支持插槽和按钮回调。关闭等按钮只回报事件。绑定系统窗口的示例需要原生环境，只展示代码。
+- [图标](/components/icons)支持实时搜索。[代码块](/components/code)复用组件库的语法高亮器，支持行号、行高亮、复制和自定义语法。
 
 `npm run test:previewer` 会渲染所有带预览的画廊示例，列出仍显示为占位框的组件，并报告跳过的只展示代码的示例。`npm run docs:gen` 还会检查每个生成页面的结构。
 
 ## 已知差距
 
-- `SCodeBlock` 的代码不做语法高亮。
-- 示例调用的、没有源码也未被仿真的组件（例如你自己的 `StatCard(...)`，或 STitleBar、STransition 等只展示代码的组件）显示为占位框。
+- 示例调用的、没有源码也未被仿真的组件（例如你自己的 `StatCard(...)`）显示为占位框。
 - 没有 ArkUI 的布局引擎：用 CSS flex / grid 近似；`layoutWeight`、`constraintSize`、对齐等常见属性已映射，复杂的 `RelativeContainer` 规则、`@Styles`、`AttributeModifier`、动画参数会被忽略。图表与区块用 CSS 动画（绘入、扫描、滑动），不做形状间的插值变形。
 - `SparkContext`、`@Consumer` 等运行时机制只做了最常用的部分（`this.theme`；`SparkUI.layout` 返回固定的宽屏 + 指针环境，区块则按测得的宽度布局）。自定义 `layoutPolicy` 函数会执行，通过 `controller:` 传入的控制器不会生效。
 - 示例中未声明的标识符（`config`、`rows`）会回退到画廊页面的常量或 shadcn 示例数据。

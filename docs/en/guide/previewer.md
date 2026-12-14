@@ -34,15 +34,20 @@
 - **Overlays**: Dialog, AlertDialog, Sheet, Drawer, Popover, Tooltip, HoverCard, DropdownMenu, ContextMenu (right click), Menubar, Select, Combobox, Command / CommandDialog, Toast (`SparkToast.show`);
 - **Gallery helpers** (`Brand`, `UserRow`, `MailRow` …) are not imitated: the previews render the gallery's real demo bodies together with the helper structs they use.
 
-**Code only.** Examples the web cannot reproduce faithfully show only their code, without a preview: the Transition page (pure animation — the previewer does not animate) and the Title Bar page (window chrome that only exists in a HarmonyOS free window). The list lives in `CODE_ONLY` in `docs/scripts/lib/pages-config.mjs`.
+## Interactive previews
+
+- [Particle Burst](/en/components/particle-burst) shares trajectories and drawing code with the device. Toggle a boolean or increment a counter to play. The preview respects reduced motion.
+- [Card Board](/en/components/card-board) shares layout, hit testing and snapping with the native component. Hold to edit, drag the center to move, an edge to resize, or a corner to change both dimensions. Scroll with a wheel or touch. Native 3D scenes require a device.
+- [Transition](/en/components/transition) supports visibility, keyed views, navigation and list changes. The browser respects reduced motion and approximates spring timing.
+- [Title Bar](/en/components/title-bar) renders slots and reports caption actions locally. The example binding a native system window is code only.
+- [Icons](/en/components/icons) filters as you type. [Code Block](/en/components/code) shares the library tokenizer and supports line numbers, marked lines, copying and custom grammars.
 
 `npm run test:previewer` renders every previewed gallery demo, lists the components still shown as placeholders and reports the code-only demos it skips. `npm run docs:gen` also audits the structure of every generated page.
 
 ## Known gaps
 
-- Code highlighting in `SCodeBlock` is plain text.
-- Components called by a snippet that have no source and no imitation (your own `StatCard(...)`, or code-only components such as STitleBar and STransition) render as placeholders.
-- There is no ArkUI layout engine: CSS flex / grid approximate it. Common attributes (`layoutWeight`, `constraintSize`, alignment…) are mapped; complex `RelativeContainer` rules, `@Styles`, `AttributeModifier` and animation parameters are ignored. Charts and blocks animate with CSS (draw-in, sweep, slide) rather than morphing between shapes.
+- Components called by a snippet that have no source and no imitation (your own `StatCard(...)`) render as placeholders.
+- There is no ArkUI layout engine: CSS flex / grid approximate it. Common attributes (`layoutWeight`, `constraintSize`, alignment…) are mapped; complex `RelativeContainer` rules, `@Styles`, `AttributeModifier` and some animation parameters are ignored. Charts and blocks animate with CSS (draw-in, sweep, slide) rather than morphing between shapes.
 - Runtime machinery such as `SparkContext` / `@Consumer` is covered only for the common cases (`this.theme`; `SparkUI.layout` reports a fixed wide + pointer environment, while the blocks follow their measured width). Custom `layoutPolicy` functions run; controllers passed as `controller:` do not.
 - Snippet identifiers that are not declared in the snippet (`config`, `rows`) fall back to the gallery page's constants or to the shadcn sample data.
 - vp / fp units map 1:1 to CSS px.

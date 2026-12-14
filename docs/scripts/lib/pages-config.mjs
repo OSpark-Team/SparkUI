@@ -19,6 +19,7 @@ export const PAGE_EXTRA_STRUCTS = {
   'time-picker': ['STimePicker'],
   'time-range-picker': ['STimeRangePicker'],
   'dashboard-grid': ['SDashboardGrid', 'SDashboardTile'],
+  'card-board': ['SCardBoard'],
   charts: ['SChartContainer', 'SChartLegend', 'SChartTooltipCard', 'SChartEmpty', 'SSparkline'],
   'area-chart': ['SAreaChart'],
   'bar-chart': ['SBarChart'],
@@ -36,17 +37,21 @@ export const PAGE_EXTRA_STRUCTS = {
  * `zh` / `en` is the note shown under the page lead.
  */
 export const CODE_ONLY = {
+  CardBoardDoc: {
+    demos: [],
+    zh: '在 Gallery 的 Blocks → Card Board 中体验。长按任意卡片进入整组编辑，可用 editing 双向绑定状态。可从 catalog 添加卡片或点减号移除。横滑移除需开启 swipeToDismiss。传入 onResize 可启用拖边缩放，拖角可同时调整宽高。editBorderColor 控制编辑边框颜色。sizePresets 数组中的 full 控制半宽或整行，heightScale 是相对于 cardHeight 的高度倍数。松手时在 onResize 中将吸附后的两个值写回对应卡片。',
+    en: 'Try Blocks → Card Board in Gallery. Long press to edit all cards. Bind editing for external control. Use catalog for additions, swipeToDismiss for swipes, and onResize for edge and corner dragging. Each sizePresets entry uses full for half or full width and heightScale as a multiple of cardHeight. Apply both values to the resized item on release.'
+  },
   TransitionDoc: {
-    demos: 'all',
-    reason: 'transitions are animations; the web previewer does not animate, so a preview would only show/hide content',
-    zh: '过渡完全是动画效果，网页预览无法还原，本页示例只展示代码。请在 HarmonyOS 设备或画廊应用中查看实际效果。',
-    en: 'Transitions are pure animation, which the web preview cannot reproduce, so the examples on this page show code only. See them on a HarmonyOS device or in the gallery app.'
+    demos: [],
+    zh: '网页使用浏览器动画模拟过渡，弹簧曲线和系统动效设置请以设备为准。',
+    en: 'The browser approximates transitions. Check spring timing and system motion settings on device.'
   },
   TitleBarDoc: {
-    demos: 'all',
-    reason: 'window chrome (caption buttons, dragging, maximize, decor APIs) only exists in a HarmonyOS free window',
-    zh: '标题栏属于窗口装饰（窗口按钮、拖动、最大化、系统标题栏 API），只存在于 HarmonyOS 的自由窗口中，本页示例只展示代码。',
-    en: 'The title bar is window chrome (caption buttons, dragging, maximize, decor APIs) that only exists in a HarmonyOS free window, so the examples on this page show code only.'
+    demos: [2],
+    reason: 'binding a HarmonyOS window requires a native host',
+    zh: '预览中的标题栏按钮只报告操作，不会控制浏览器窗口。系统窗口绑定示例仅展示代码。',
+    en: 'Caption buttons report actions inside the preview. The native window setup example is code only.'
   }
 };
 

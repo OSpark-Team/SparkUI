@@ -8,6 +8,8 @@ import {
   Fragment
 } from 'vue';
 import { icon } from './icons.js';
+import { CodeHighlighter } from '../../generated/CodeHighlighter.js';
+import { burstDots, drawBurst } from '../../generated/burst-motion.js';
 import { len, color, flexAlign } from './runtime.js';
 import { isEnumProxy } from './interp.js';
 import { charts } from './charts.js';
@@ -185,12 +187,22 @@ const NativeToggle = def('NativeToggle', (props) => {
   };
 });
 
-const NativeTextInput = (n) => h('input', rootProps(n, 'ark-input', {}, {
-  placeholder: txt(n.props.placeholder), value: txt(n.props.text), type: en(n.attr('type')?.[0]) === 'Password' ? 'password' : 'text'
-}));
-const NativeTextArea = (n) => h('textarea', rootProps(n, 'ark-input ark-textarea', {}, {
-  placeholder: txt(n.props.placeholder), value: txt(n.props.text)
-}));
+function nativeField(n, multiline) {
+  return h(multiline ? 'textarea' : 'input', rootProps(n, multiline ? 'ark-input ark-textarea' : 'ark-input', {}, {
+    placeholder: txt(n.props.placeholder), value: txt(n.props.text),
+    type: multiline ? undefined : en(n.attr('type')?.[0]) === 'Password' ? 'password' : 'text',
+    maxlength: n.attr('maxLength')?.[0], disabled: n.attr('enabled')?.[0] === false,
+    onInput: e => {
+      n.binds.text?.(e.target.value);
+      n.attr('onChange')?.[0]?.(e.target.value);
+    },
+    onKeydown: e => {
+      if (e.key === 'Enter' && !e.isComposing) n.attr('onSubmit')?.[0]?.(e.target.value);
+    }
+  }));
+}
+const NativeTextInput = n => nativeField(n, false);
+const NativeTextArea = n => nativeField(n, true);
 
 function NativeProgress(n) {
   const v = Number(n.props.value ?? 0);
@@ -262,6 +274,42 @@ function SButton(n) {
     ...events
   }, buttonContent(o, n));
 }
+
+const SParticleBurst = def('SParticleBurst', props => {
+  const canvas = ref(null);
+  let frame = 0;
+  onBeforeUnmount(() => cancelAnimationFrame(frame));
+  watch(() => props.n.props.trigger, () => {
+    cancelAnimationFrame(frame);
+    const el = canvas.value;
+    if (!el) return;
+    const o = props.n.props;
+    const duration = o.duration ?? 920;
+    const scale = window.devicePixelRatio || 1;
+    el.width = Math.round(el.clientWidth * scale);
+    el.height = Math.round(el.clientHeight * scale);
+    if (duration <= 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = el.getContext('2d');
+    const dots = burstDots(o.count ?? 68);
+    if (!ctx || !dots.length) return;
+    const start = performance.now();
+    const draw = now => {
+      const t = (now - start) / duration;
+      drawBurst(ctx, dots, t, color(o.color ?? '#FFFFFF'), o.spin ?? 1, o.particleSize ?? 1, el.width, el.height);
+      if (t < 1) frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+  }, { flush: 'post' });
+  return () => {
+    const n = props.n;
+    const clickable = !!n.events.onClick;
+    return h(clickable ? 'button' : 'div', rootProps(n, 'ark-particle-burst', {}, {
+      type: clickable ? 'button' : undefined,
+      'aria-label': n.attr('accessibilityText')?.[0],
+      'aria-pressed': n.attr('accessibilityChecked')?.[0]
+    }), [...n.children(), h('canvas', { ref: canvas, 'aria-hidden': 'true' })]);
+  };
+});
 
 function SIcon(n) {
   const o = n.props;
@@ -1125,9 +1173,35 @@ const SStepperItem = def('SStepperItem', (props) => {
 
 function SCodeBlock(n) {
   const o = n.props;
+  const source = txt(o.code);
+  const grammar = Array.isArray(o.grammar?.rules) ? o.grammar : o.language ?? 'arkts';
+  const lines = CodeHighlighter.highlight(source, grammar);
+  const marks = new Set(o.highlightLines ?? []);
   return h('div', rootProps(n, 'ark-codeblock'), [
-    o.title ? h('div', { class: 'ark-codeblock-title' }, txt(o.title)) : null,
-    h('pre', h('code', txt(o.code)))
+    h('div', { class: 'ark-codeblock-title' }, [
+      txt(o.title ?? grammar.name ?? grammar),
+      o.copyable !== false ? h('button', {
+        type: 'button', 'aria-label': 'Copy code',
+        async onClick(e) {
+          const button = e.currentTarget;
+          try {
+            await navigator.clipboard.writeText(source);
+            button.textContent = '✓';
+          } catch {
+            const selection = window.getSelection();
+            selection.selectAllChildren(button.closest('.ark-codeblock').querySelector('code'));
+          }
+          setTimeout(() => { button.textContent = 'Copy'; }, 1400);
+        }
+      }, 'Copy') : null
+    ]),
+    h('pre', { style: { maxHeight: o.maxHeight > 0 ? len(o.maxHeight) : undefined } },
+      h('code', lines.map((tokens, index) => {
+        const number = index + (o.startLine ?? 1);
+        return h('span', { class: ['ark-code-line', { marked: marks.has(number) }],
+          'data-line': o.showLineNumbers === false ? undefined : number },
+        tokens.map(token => h('span', { class: 'ark-token-' + token.kind.split('.')[0] }, token.text)));
+      })))
   ]);
 }
 
@@ -1797,7 +1871,7 @@ export function createRegistry() {
     SparkProvider: passthrough, SparkContainer: passthrough, SparkLayoutContainer: passthrough,
 
     // components
-    SButton, SIcon, SBadge,
+    SButton, SIcon, SBadge, SParticleBurst: C(SParticleBurst),
     SCard, SCardHeader, SCardTitle, SCardDescription, SCardAction, SCardContent, SCardFooter,
     SInput: C(SInput), STextarea: C(STextarea), SLabel, SSwitch: C(SSwitch), SCheckbox: C(SCheckbox),
     SRadioGroup: C(SRadioGroup), SRadioGroupItem: C(SRadioGroupItem), SSlider: C(SSlider), SProgress,

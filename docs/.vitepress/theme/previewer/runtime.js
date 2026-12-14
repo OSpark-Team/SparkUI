@@ -471,6 +471,10 @@ function describe(call, attrs, scope, rt, registry) {
   const first = call.args[0];
   if (first && first.type === 'object') {
     for (const p of first.props) {
+      if (p.value?.type === 'call' && p.value.callee?.name === 'wrapBuilder') {
+        const fn = rt.builderFns?.[p.value.args[0]?.name];
+        if (fn) slots[p.key] = (...args) => renderBuilderFn(fn, args, rt, registry);
+      }
       if (p.key && p.value && p.value.type === 'ident') {
         refs[p.key] = p.value.name;
       }
@@ -659,6 +663,24 @@ function shadow(v) {
   return undefined;
 }
 
+function borderValue(style, kind, value) {
+  const convert = kind === 'Color' ? color : len;
+  if (value == null) return;
+  if (kind === 'Width') style.borderStyle = 'solid';
+  if (typeof value !== 'object' || isEnumProxy(value) || value.value !== undefined) {
+    style['border' + kind] = convert(value);
+    return;
+  }
+  const keys = kind === 'Radius' ? ['topLeft', 'topRight', 'bottomRight', 'bottomLeft'] :
+    ['top', 'right', 'bottom', 'left', 'start', 'end'];
+  if (kind === 'Width') style.borderWidth = '0px';
+  for (const key of keys) {
+    if (value[key] === undefined) continue;
+    const side = { start: 'InlineStart', end: 'InlineEnd' }[key] ?? key[0].toUpperCase() + key.slice(1);
+    style['border' + side + kind] = convert(value[key]);
+  }
+}
+
 /** Common attributes → inline style + events. */
 export function attrStyle(attrs) {
   const style = {};
@@ -702,28 +724,21 @@ export function attrStyle(attrs) {
         }
         break;
       case 'borderRadius':
-        style.borderRadius = typeof a === 'object' && a ? undefined : len(a);
+        borderValue(style, 'Radius', a);
         break;
       case 'border':
         if (a) {
-          if (a.width !== undefined) {
-            style.borderWidth = len(typeof a.width === 'object' ? (a.width.bottom ?? a.width.top ?? 1) : a.width);
-            style.borderStyle = a.style && String(a.style).includes('Dashed') ? 'dashed' : 'solid';
-          }
-          if (a.color !== undefined) {
-            style.borderColor = color(typeof a.color === 'object' && !isEnumProxy(a.color) ? (a.color.bottom ?? a.color.top) : a.color);
-          }
-          if (a.radius !== undefined) {
-            style.borderRadius = len(typeof a.radius === 'object' ? a.radius.topLeft : a.radius);
-          }
+          borderValue(style, 'Width', a.width);
+          borderValue(style, 'Color', a.color);
+          borderValue(style, 'Radius', a.radius);
+          if (a.style) style.borderStyle = String(a.style).split('.').pop().toLowerCase();
         }
         break;
       case 'borderWidth':
-        style.borderWidth = len(a);
-        style.borderStyle = 'solid';
+        borderValue(style, 'Width', a);
         break;
       case 'borderColor':
-        style.borderColor = color(a);
+        borderValue(style, 'Color', a);
         break;
       case 'opacity':
         style.opacity = a;
@@ -750,6 +765,11 @@ export function attrStyle(attrs) {
       case 'fontSize':
         style.fontSize = len(a);
         break;
+      case 'maxFontSize': {
+        const min = attrs.find((x) => x.name === 'minFontSize')?.args[0];
+        style.fontSize = min === undefined ? len(a) : `clamp(${len(min)}, 7cqi, ${len(a)})`;
+        break;
+      }
       case 'fontColor':
         style.color = color(a);
         break;
@@ -827,6 +847,8 @@ export function attrStyle(attrs) {
           style.position = 'absolute';
           style.left = len(a.x ?? a.left);
           style.top = len(a.y ?? a.top);
+          style.right = len(a.right);
+          style.bottom = len(a.bottom);
         }
         break;
       case 'enabled':

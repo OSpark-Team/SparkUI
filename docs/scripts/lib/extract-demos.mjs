@@ -204,6 +204,27 @@ export function extractDemos(galleryDocsDir, { classes = {} } = {}) {
           });
         }
       }
+      // These pages use standalone SCodeBlocks, without a DemoBlock wrapper.
+      if (st.name === 'CodeDoc') {
+        const samples = [...walk(build)].filter(c => c.callee.name === 'SCodeBlock');
+        for (const block of blocks.filter(b => b.kind === 'code')) {
+          block.kind = 'demo';
+          block.body = [{ type: 'expr', expr: samples.shift() }];
+          block.centered = false;
+        }
+      }
+      if (st.name === 'IconsDoc') {
+        const usage = blocks.find(b => b.kind === 'code');
+        const column = build[0]?.expr;
+        let root = column;
+        while (root && !root.children) root = root.callee ?? root.object;
+        const start = root?.children?.findIndex(s => s.expr?.callee?.name === 'SCodeBlock');
+        if (usage && start >= 0) {
+          usage.kind = 'demo';
+          usage.body = root.children.slice(start + 1);
+          usage.centered = false;
+        }
+      }
       if (blocks.length > 0) {
         result[st.name] = { file, state, consts: fileConsts(top), getters, blocks, struct: st };
       }

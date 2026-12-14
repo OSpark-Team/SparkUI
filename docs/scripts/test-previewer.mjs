@@ -58,6 +58,16 @@ const snippetEmpty = [];
 /** demos the docs show as code only (no preview): not rendered here */
 const codeOnly = [];
 const warnings = new Set();
+// Guard the rendered content too. An empty slot surrounded by controls passes the size check.
+const expected = new Map([
+  ['IconsDoc#0', ['Search icons', 'heart', 'ark-icon']],
+  ['CodeDoc#5', ['ark-code-line marked', 'ark-token-keyword']],
+  ['CodeDoc#7', ['ark-token-comment', 'app.ini']],
+  ['CardBoardDoc#0', ['ark-board-card', 'Hourly forecast', '8 km/h']],
+  ['TransitionDoc#1', ['ark-motion-pane', 'Inbox', 'pageBuilder']],
+  ['TransitionDoc#4', ['ark-motion-list', 'Apple', 'Cherry']],
+  ['TitleBarDoc#1', ['ark-window-bar', 'Notes', 'Files']]
+]);
 
 async function render(analysis, state) {
   const rt = createRuntime(analysis, state, { toast() {} });
@@ -111,6 +121,10 @@ for (const [docName, doc] of Object.entries(docs)) {
       continue;
     }
     const errs = [...html.matchAll(/class="ark-error"[^>]*>([^<]*)/g)].map((m) => m[1]);
+    for (const token of expected.get(id) ?? []) {
+      if (!html.includes(token)) errs.push('missing ' + token);
+    }
+    expected.delete(id);
     if (errs.length) {
       failed++;
       console.log(`✗ ${id}: ${errs.join(' | ')}`);
@@ -160,4 +174,5 @@ if (warnings.size) {
 }
 const sorted = [...placeholders.entries()].sort((a, b) => b[1] - a[1]);
 console.log(`placeholders (${sorted.length}): ${sorted.map(([k, v]) => `${k}×${v}`).join(', ')}`);
-process.exitCode = failed || empty.length ? 1 : 0;
+if (expected.size) console.error('Missing previews:', [...expected.keys()]);
+process.exitCode = failed || empty.length || expected.size || parseErrors || placeholders.size ? 1 : 0;

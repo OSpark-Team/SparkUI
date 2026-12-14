@@ -76,7 +76,7 @@ function arkDemoPlugin(md: any) {
     const body = /\bbody=(\d+)/.exec(rest)?.[1];
     // optional inline demo state: ```arkts preview {"on": true}
     const json = /(\{.*\})/.exec(rest)?.[1];
-    token.info = m[1];
+    token.info = /\bsource=([\w-]+)/.exec(rest)?.[1] ?? m[1];
     const html = fence(tokens, idx, options, env, self);
     token.info = info;
     const code = encodeURIComponent(token.content);

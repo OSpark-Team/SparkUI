@@ -11,6 +11,7 @@
 // Outputs (all git-ignored): .vitepress/generated/*, components/*.md (zh) and en/components/*.md.
 // Run with `npm run docs:gen`; the VitePress config also runs it on start-up.
 import fs from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractApi } from './lib/extract-api.mjs';
@@ -315,7 +316,7 @@ function pageMarkdown({ id, title, group, docName, doc, structs, api, L, dict, d
         // body=N: the preview renders the gallery's real demo body N (generated/demo-bodies/<doc>.json), the
         // Code tab shows the reader-facing snippet
         lines.push(fence(b.code, 'arkts', `preview state=${docName}${hasBundle && b.body ? ` body=${demoIndex}` : ''}` +
-          `${b.centered ? '' : ' left'}`));
+          `${b.centered ? '' : ' left'}${b.language && b.language !== 'arkts' ? ' source=' + b.language : ''}`));
         break;
       case 'code':
         lines.push(fence(b.code, b.language === 'text' ? 'txt' : b.language, b.title ? `[${b.title}]` : ''));
@@ -469,6 +470,16 @@ export function generate({ quiet = false } = {}) {
 
   // data for the theme
   write(path.join(OUT, 'tokens.css'), previewerCss(presets));
+  // Share the platform-independent layout and gesture math with the browser.
+  const layout = fs.readFileSync(path.join(LIB, 'src/main/ets/blocks/dashboard/CardBoardLayout.ets'), 'utf8');
+  write(path.join(OUT, 'board-layout.js'), stripTypeScriptTypes(layout));
+  const burst = fs.readFileSync(path.join(LIB, 'src/main/ets/components/particle-burst/BurstMotion.ets'), 'utf8');
+  write(path.join(OUT, 'burst-motion.js'), stripTypeScriptTypes(burst));
+  const pureCode = name => stripTypeScriptTypes(fs.readFileSync(
+    path.join(LIB, 'src/main/ets/components/code', name + '.ets'), 'utf8')
+    .replace(/^import .* from '.\/SparkGrammar';/m, ''));
+  write(path.join(OUT, 'CodeGrammars.js'), pureCode('CodeGrammars'));
+  write(path.join(OUT, 'CodeHighlighter.js'), pureCode('CodeHighlighter').replace("'./CodeGrammars'", "'./CodeGrammars.js'"));
   const icons = readIcons();
   const iconCount = Object.keys(icons).length;
   write(path.join(OUT, 'icons.json'), JSON.stringify(icons));

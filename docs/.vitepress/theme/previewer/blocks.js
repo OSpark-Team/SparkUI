@@ -1,6 +1,6 @@
 /**
  * Web imitations of the SparkUI layout blocks: SSidebarProvider + SSidebar family, STopbar, SAppShell, SListDetail,
- * SSupportingPane, SDashboardGrid / SDashboardTile. (STitleBar is window chrome: its docs page shows code only.)
+ * SSupportingPane, SDashboardGrid / SDashboardTile, SCardBoard and detached title bars.
  *
  * Like the library they are breakpoint-free: every block measures its own container (ResizeObserver) and runs the
  * same policies with the same numbers as library/src/main/ets/blocks/BlocksLogic.ets — the sidebar docks when the
@@ -14,6 +14,8 @@ import { icon } from './icons.js';
 import { len } from './runtime.js';
 import { isEnumProxy } from './interp.js';
 import { tokenVars } from './tokens.js';
+import { cardBoard } from './card-board.js';
+import { motionPreview } from './transitions.js';
 
 // ------------------------------------------------------------------------------------------------ BlocksLogic
 
@@ -778,7 +780,25 @@ const DashboardTile = def('SDashboardTile', (props) => {
 export function blocks(reg) {
   const Topbar = topbar(reg);
   const parts = { Sidebar, Topbar };
+  const Board = cardBoard(useWidth, useControlled, (text, onClick) =>
+    reg.SButton(node({ text, variant: 'outline', sizing: 'sm' }, () => [], { events: { onClick } })));
   return {
+    SCardBoard: C(Board),
+    STransition: motionPreview,
+    SSwitchTransition: motionPreview,
+    SPageTransition: motionPreview,
+    STransitionGroup: motionPreview,
+    STitleBar: n => {
+      const o = n.props;
+      return h('div', { class: 'ark-window-bar', style: n.style, ...n.events }, [
+        ...slot(n, 'startBuilder'), o.icon ? icon(o.icon, 16) : null, h('strong', txt(o.title)),
+        ...slot(n, 'leadingBuilder'), h('div', { class: 'ark-window-center' }, slot(n, 'centerBuilder')),
+        ...n.children(),
+        ...(o.systemButtons === 'none' ? [] : ['minimize', o.maximized ? 'restore' : 'maximize', 'close'].map(action =>
+          ghostIcon(reg, { minimize: 'minus', maximize: 'square', restore: 'copy', close: 'x' }[action],
+            action, () => call(o.onCaption, action))))
+      ]);
+    },
     SSidebarProvider: C(SidebarProvider),
     SSidebar: C(Sidebar),
     SSidebarHeader: sbSection('ark-sb-header'),

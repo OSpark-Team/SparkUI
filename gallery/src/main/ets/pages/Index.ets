@@ -18,9 +18,11 @@ import { AlertDialogDoc, DropdownMenuDoc, SelectDoc, ToastDoc, TooltipDoc } from
 import { CalendarDoc, DatePickerDoc, TimePickerDoc, TimeRangePickerDoc } from '../docs/DateDocs';
 import { ColorPickerDoc } from '../docs/ColorPickerDocs';
 import { AreaChartDoc, BarChartDoc, ChartsOverviewDoc, LineChartDoc, PieChartDoc, RadarChartDoc, RadialChartDoc } from '../docs/ChartDocs';
+import { CardBoardDoc } from '../docs/CardBoardDoc';
 import { AppShellDoc, DashboardGridDoc, ListDetailDoc, SidebarDoc, SupportingPaneDoc, TopbarDoc } from '../docs/BlocksDocs';
 import { InputGroupDoc, NumberFieldDoc, PinInputDoc, StepperDoc, TableDoc, TagsInputDoc } from '../docs/DataDocs';
 import { ComboboxDoc, CommandDoc, ContextMenuDoc, DrawerDoc, HoverCardDoc, MenubarDoc } from '../docs/OverlayDocs2';
+import { ParticleBurstDoc } from '../docs/ParticleBurstDoc';
 import { TransitionDoc } from '../docs/TransitionDocs';
 import { GalleryTitleBar, GalleryWindowChrome, TitleBarDoc } from '../docs/TitleBarDocs';
 
@@ -79,6 +81,8 @@ struct DocContent {
   build() {
     if (this.page === 'transition') {
       TransitionDoc()
+    } else if (this.page === 'particle-burst') {
+      ParticleBurstDoc()
     } else if (this.page === 'title-bar') {
       TitleBarDoc()
     } else if (this.page === 'charts') {
@@ -105,6 +109,8 @@ struct DocContent {
       ListDetailDoc()
     } else if (this.page === 'supporting-pane') {
       SupportingPaneDoc()
+    } else if (this.page === 'card-board') {
+      CardBoardDoc()
     } else if (this.page === 'dashboard-grid') {
       DashboardGridDoc()
     } else if (this.page === 'calendar') {

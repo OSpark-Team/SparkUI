@@ -144,6 +144,7 @@ export {
 export {
   ToggleVariants, ToggleStyle, ToggleStyleModifier, ToggleVariant, ToggleSize, ToggleJoin
 } from './src/main/ets/components/toggle/ToggleVariants';
+export { SParticleBurst } from './src/main/ets/components/particle-burst/SParticleBurst';
 export { SToggle } from './src/main/ets/components/toggle/SToggle';
 export {
   SToggleGroup, SToggleGroupItem, SparkToggleGroupState, ToggleGroupType
@@ -234,6 +235,8 @@ export { STopbar, SparkTopbarAction, TopbarLeading } from './src/main/ets/blocks
 export { SAppShell, SparkShellNavGroup, SparkShellNavItem, SparkShellUser, sparkShellNavTitle, sparkShellNavGroupTitle, sparkShellNavItemBuilder, sparkShellNavGroupLabelBuilder } from './src/main/ets/blocks/app-shell/SAppShell';
 export { SListDetail, SListPane, SListDetailPane, SparkListDetailState } from './src/main/ets/blocks/list-detail/SListDetail';
 export { SSupportingPane, SSupportingPaneMain, SSupportingPaneAside, SSupportingPaneTrigger, SparkSupportingPaneState, SupportingCompactMode } from './src/main/ets/blocks/supporting-pane/SSupportingPane';
+export { SCardBoard } from './src/main/ets/blocks/dashboard/SCardBoard';
+export { CardBoardItem, CardBoardSize } from './src/main/ets/blocks/dashboard/CardBoardLayout';
 export { SDashboardGrid, SDashboardTile, DashboardTrend } from './src/main/ets/blocks/dashboard/SDashboardGrid';
 
 // charts
