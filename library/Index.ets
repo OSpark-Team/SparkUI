@@ -1,4 +1,4 @@
-export const SPARKUI_VERSION: string = '1.2.0';
+export const SPARKUI_VERSION: string = '1.3.0';
 
 // core
 export { SparkUI } from './src/main/ets/core/SparkUI';

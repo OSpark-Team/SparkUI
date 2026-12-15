@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.0
+
+### Added
+- `SCardBoard` supports collapsing headers, drag reordering, optional swipe dismissal and a shared edit mode.
+  Drag edges or corners to snap to configured sizes. Use `CardBoardItem` and `CardBoardSize` to store the layout.
+- `SParticleBurst` overlays custom content with a circular burst of sparks. Change a boolean or counter to replay
+  the effect and configure the color, count, lifetime, particle size and spin.
+- Gallery includes an editable weather board and eight particle examples, including an interactive tuning panel.
+
+### Web preview
+- Added interactive previews for card boards, particle effects, transitions, detached title bars and icon search.
+- Shared the native layout calculations, particle drawing code and syntax highlighter with the web renderer.
+- Improved builder slots, text input events, adaptive font sizes and per-edge borders.
+
 ## 1.2.0
 
 ### Added
